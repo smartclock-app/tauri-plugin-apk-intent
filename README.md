@@ -17,17 +17,7 @@ Add to your `src-tauri/Cargo.toml`:
 
 ```toml
 [dependencies]
-tauri-plugin-apk-intent = { git = "https://github.com/yourusername/tauri-plugin-apk-intent" }
-```
-
-Add to your frontend `package.json`:
-
-```json
-{
-  "dependencies": {
-    "tauri-plugin-apk-intent-api": "github:yourusername/tauri-plugin-apk-intent"
-  }
-}
+tauri-plugin-apk-intent = { git = "https://github.com/smartclock-app/tauri-plugin-apk-intent" }
 ```
 
 ### 2. Register the plugin
@@ -58,12 +48,14 @@ In your `src-tauri/capabilities/default.json`:
 ### JavaScript/TypeScript
 
 ```typescript
-import { installApk } from "tauri-plugin-apk-intent-api";
-
 async function installMyApp() {
   try {
     // Pass absolute file path to the APK
-    await installApk("/storage/emulated/0/Download/app.apk");
+    await invoke("plugin:apk-intent|install_apk", {
+      payload: {
+        path: "/storage/emulated/0/Download/app.apk",
+      },
+    });
     console.log("Install intent launched!");
   } catch (error) {
     console.error("Installation failed:", error);
@@ -101,42 +93,9 @@ Error: APK installation is only supported on Android
 3. **Launches** system install intent with `ACTION_INSTALL_PACKAGE`
 4. **Returns** immediately (does not wait for user to complete installation)
 
-## API
-
-### `installApk(path: string): Promise<void>`
-
-Launches the Android system installer for the specified APK file.
-
-**Parameters:**
-
-- `path` - Absolute file system path to the APK file
-
-**Returns:**
-
-- `Promise<void>` - Resolves when the install intent is launched
-
-**Throws:**
-
-- On non-Android platforms: `"APK installation is only supported on Android"`
-- If file doesn't exist: `"APK file does not exist: <path>"`
-- If file is not an APK: `"File is not an APK: <path>"`
-- If intent launch fails: `"Failed to install APK: <error>"`
-
-## Example
-
-See the example app in [`examples/tauri-app`](examples/tauri-app).
-
-To run the example on Android:
-
-```bash
-cd examples/tauri-app
-npm install
-npm run tauri android dev
-```
-
 ## License
 
-MIT or Apache-2.0
+Apache-2.0
 
 ## Notes
 
